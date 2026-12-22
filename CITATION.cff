@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LplWorld"
+abstract: "The game of the Laplace project, as a cartridge baked by LplPlugin's lpl-bake."
+version: "0.0.0"
+authors:
+  - family-names: "MasterLaplace"
+    alias: "MasterLaplace"
+    orcid: "https://orcid.org/0009-0006-1371-4119"
+    website: "https://github.com/MasterLaplace"
+repository-code: "https://github.com/MasterLaplace/LplWorld"
