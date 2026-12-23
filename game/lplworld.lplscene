@@ -1,0 +1,186 @@
+{
+  "format": "lplscene/1",
+  "_comment": "The starting world of LplWorld: a copy of LplPlugin's assets/games/worldview.lplscene at commit 61fcd8f, with its own title. The first playable version replaces it.",
+  "metadata": {
+    "title": "LplWorld",
+    "version": "0.1.0",
+    "profile": "solo",
+    "startScene": "overworld",
+    "online": false,
+    "minPlayers": 1,
+    "maxPlayers": 1,
+    "maxInstances": 1
+  },
+  "scenes": [
+    {
+      "name": "overworld",
+      "systems": [
+        "position",
+        "handleCollision",
+        "rigid_body",
+        "render"
+      ],
+      "resources": [],
+      "_procedural_comment": "Sized for the kernel: 64x64 is ~8000 triangles a frame in the software rasterizer and a few hundred kilobytes of grids on a 4 MiB heap. Everything else is turned UP relative to the parity recipe, because this one exists to be looked at rather than folded — a town, a road network, caves and a scatter dense enough to read as vegetation.",
+      "procedural": {
+        "seed": 20260728,
+        "width": 64,
+        "depth": 64,
+        "cellSize": 1.0,
+        "terrain": {
+          "seed": 20260728,
+          "frequency": 0.09,
+          "amplitude": 14.0,
+          "octaves": 5,
+          "lacunarity": 2.0,
+          "persistence": 0.5,
+          "low": -6.0,
+          "high": 16.0
+        },
+        "erosion": {
+          "enabled": true,
+          "thermalIterations": 12,
+          "hydraulicIterations": 18
+        },
+        "rivers": {
+          "enabled": true
+        },
+        "_comment_caveKind": "auto: let the place choose. The four generators are still nameable here, and a document that names one gets it everywhere; what a streamed world wants is a rule, because it has thousands of caves and one word would make them all the same. See procgen::chooseCaveKind.",
+        "caveKind": "auto",
+        "climate": {
+          "enabled": true
+        },
+        "_biomes_comment": "seaLevel is stated here and NOT left to the engine default, because three things read it and they have to agree: the classifier that decides what is Ocean, the walkability mask, and the water plane the view profile draws at -1.0. It was left out once, so the classifier used -4.0 while the water was drawn at -1.0 — the band between them was land you could not walk on, under water, that the scatter was free to plant trees in.",
+        "biomes": {
+          "seaLevel": -1.0
+        },
+        "caves": {
+          "enabled": true,
+          "width": 64,
+          "depth": 64,
+          "seed": 88117,
+          "minRegionSize": 24
+        },
+        "settlement": {
+          "enabled": true,
+          "districtSize": 26
+        },
+        "roads": {
+          "enabled": true,
+          "iterations": 4,
+          "stepLength": 3
+        },
+        "gate": {
+          "enabled": true,
+          "minPathLength": 8,
+          "minWalkableCells": 64
+        },
+        "scatter": [
+          {
+            "biome": "forest",
+            "density": 0.055,
+            "halfExtent": 0.5,
+            "tag": 1,
+            "collidable": true
+          },
+          {
+            "biome": "taiga",
+            "density": 0.045,
+            "halfExtent": 0.45,
+            "tag": 2,
+            "collidable": true
+          },
+          {
+            "biome": "rainforest",
+            "density": 0.065,
+            "halfExtent": 0.55,
+            "tag": 3,
+            "collidable": true
+          },
+          {
+            "biome": "savanna",
+            "density": 0.0175,
+            "halfExtent": 0.3,
+            "tag": 4
+          }
+        ]
+      },
+      "_living_comment": "What lives on it. Ordered table: \"eats\" is an index into this array, so a species can only eat something declared before it and a cycle is unwritable. The counts the host draws follow from headPerBody — the population is the model's, the bodies are what the map can hold.",
+      "living": {
+        "seed": 20260728,
+        "regrowthTicks": 900,
+        "headPerBody": 3,
+        "stigmergy": {
+          "evaporation": 0.9,
+          "diffusion": 0.1
+        },
+        "flock": {
+          "separation": 1.0,
+          "alignment": 0.7,
+          "cohesion": 0.4,
+          "maxSpeed": 1.0
+        },
+        "heredity": {
+          "mutationChance16": 3,
+          "anomalySigma": 2.5
+        },
+        "species": [
+          {
+            "level": "producer",
+            "capacity": 400.0,
+            "initial": 400.0
+          },
+          {
+            "level": "primary",
+            "capacity": 90.0,
+            "initial": 60.0,
+            "eats": 0
+          },
+          {
+            "level": "secondary",
+            "capacity": 24.0,
+            "initial": 12.0,
+            "eats": 1
+          }
+        ]
+      },
+      "_view_comment": "What the world LOOKS like — content, not budget. The sky's colours, the hour of the day, where the sea is and how its water is tinted describe this PLACE, and two machines rendering this cartridge must agree about them. What is deliberately not here: per-pixel shading, shadow budgets, resident chunk ceilings. Those describe a MACHINE, engine::HostProfile owns them, and a cartridge that carried them would tell a phone to render like a workstation. No \"palette\" key on purpose: absent means the host keeps its biome colours, which is not the same as an empty palette — that would paint the world black.",
+      "view": {
+        "dayFraction": 0.28,
+        "seaLevel": -1.0,
+        "fogDensity": 0.009,
+        "ambient": 0.3,
+        "_curvature_comment": "Off is the flat infinite plate this world always had. A small base bend reads as a horizon rather than a wall of fog at the resident set's own edge, tuned so 50 units out (mid-view, still walked on) drops well under a unit while 150 (near the edge of the resident rings) drops a few units. The altitude term is deliberately tiny here — this world is walked, not flown — and exists so a future vantage far above the ground bends more without this document changing again.",
+        "curvatureFactor": 0.00015,
+        "curvatureAltitudeGain": 5e-07,
+        "sky": {
+          "zenithR": 0.18,
+          "zenithG": 0.38,
+          "zenithB": 0.86,
+          "horizonR": 0.74,
+          "horizonG": 0.81,
+          "horizonB": 0.93,
+          "duskR": 1.0,
+          "duskG": 0.47,
+          "duskB": 0.2
+        },
+        "water": {
+          "shallow": 3718322,
+          "deep": 668746,
+          "rippleScale": 0.85,
+          "depthScale": 0.24,
+          "swellHeight": 0.55,
+          "crestSharpness": 0.6,
+          "chopStrength": 1.0,
+          "foam": 15267576,
+          "scatter": 4772016,
+          "foamGain": 0.85,
+          "foamWidth": 1.8,
+          "foamCrest": 0.52,
+          "scatterStrength": 0.6
+        }
+      },
+      "entities": []
+    }
+  ]
+}
